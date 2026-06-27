@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TCI Insight - 기질·성격 자기이해 앱</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--brand:#0f766e;--soft:#e0f2f1;--line:#e5e7eb;--warn:#fff7ed}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}header{background:linear-gradient(135deg,#0f766e,#155e75);color:white;padding:28px 18px}header .wrap{max-width:1100px;margin:auto}h1{margin:0 0 8px;font-size:30px}h2{margin:0 0 14px;font-size:22px}h3{margin:18px 0 10px;font-size:18px}.wrap{max-width:1100px;margin:20px auto;padding:0 14px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 4px 14px rgba(15,23,42,.05)}.notice{background:#ecfeff;border-left:5px solid #0891b2;padding:14px;border-radius:12px;line-height:1.65}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.field label{font-weight:700;font-size:14px}.field input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:6px}.scaleNav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.pill{border:1px solid #99f6e4;background:white;color:#115e59;padding:9px 12px;border-radius:999px;cursor:pointer;font-weight:700}.pill.active{background:#0f766e;color:white}.question{border-top:1px solid var(--line);padding:14px 0}.qtop{display:flex;gap:10px;align-items:flex-start}.qno{background:var(--soft);color:#115e59;border-radius:999px;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:800}.qtext{font-weight:650;line-height:1.55}.likert{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}.likert label{border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center;cursor:pointer;background:#fff;font-size:13px}.likert input{display:none}.likert label:has(input:checked){background:#0f766e;color:#fff;border-color:#0f766e;font-weight:800}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:800}button.primary{background:#0f766e;color:white}button.secondary{background:#e5e7eb;color:#111827}button.danger{background:#fee2e2;color:#991b1b}.progressOuter{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}.progressInner{height:100%;background:#0f766e;width:0%}.hidden{display:none}.scoreRow{display:grid;grid-template-columns:160px 1fr 70px;gap:10px;align-items:center;margin:10px 0}.bar{height:22px;background:#e5e7eb;border-radius:999px;overflow:hidden}.bar span{display:block;height:100%;background:#14b8a6}.tag{display:inline-block;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:800}.low{background:#fee2e2;color:#991b1b}.mid{background:#fef3c7;color:#92400e}.high{background:#dcfce7;color:#166534}.subtable{width:100%;border-collapse:collapse;margin-top:10px}.subtable th,.subtable td{border-bottom:1px solid var(--line);padding:9px;text-align:left}.subtable th{background:#f9fafb}.footer{font-size:13px;color:var(--muted);line-height:1.6}textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:12px;padding:12px}.printOnly{display:none}@media print{button,.scaleNav,.noPrint{display:none!important}.card{box-shadow:none;break-inside:avoid}.printOnly{display:block}body{background:white}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>TCI Insight</h1><div>TCI 이론 기반 비공식 기질·성격 자기이해 설문 앱</div></div></header>
+<main class="wrap">
+<section class="card notice">
+<strong>중요 안내</strong><br>이 앱은 공식 TCI 검사가 아니며, 자기이해·교육·상담 보조 목적의 참고용 도구입니다. 공식 진단이나 심리평가를 대체하지 않습니다.
+</section>
+<section class="card" id="intro">
+<h2>1. 기본 정보</h2>
+<div class="grid">
+<div class="field"><label>이름</label><input id="name" placeholder="예: 홍길동"></div>
+<div class="field"><label>성별</label><input id="gender" placeholder="예: 남자 / 여자"></div>
+<div class="field"><label>나이</label><input id="age" placeholder="예: 56"></div>
+<div class="field"><label>검사일</label><input id="date" type="date"></div>
+</div>
+<div class="buttons"><button class="primary" onclick="startSurvey()">설문 시작</button></div>
+</section>
+<section class="card hidden" id="survey">
+<h2>2. 설문 응답</h2>
+<div class="progressOuter"><div class="progressInner" id="progress"></div></div>
+<p id="progressText" class="footer"></p>
+<div class="scaleNav" id="scaleNav"></div>
+<div id="questionBox"></div>
+<div class="buttons">
+<button class="secondary" onclick="prevScale()">이전 영역</button>
+<button class="primary" onclick="nextScale()">다음 영역</button>
+<button class="primary" onclick="showResults()">결과 보기</button>
+</div>
+</section>
+<section class="card hidden" id="results">
+<h2>3. 결과 리포트</h2>
+<p id="profile"></p>
+<canvas id="radar" height="130"></canvas>
+<h3>7개 척도 점수</h3>
+<div id="scoreBars"></div>
+<h3>하위영역 분석</h3>
+<div id="subResults"></div>
+<h3>종합 해석</h3>
+<div id="summary"></div>
+<h3>AI 리포트용 프롬프트</h3>
+<textarea id="aiPrompt" readonly></textarea>
+<div class="buttons noPrint">
+<button class="primary" onclick="window.print()">PDF로 저장/인쇄</button>
+<button class="secondary" onclick="downloadJSON()">결과 JSON 다운로드</button>
+<button class="danger" onclick="resetAll()">처음부터 다시</button>
+</div>
+</section>
+</main>
+<script>
+const scales=[
+{key:'NS',name:'자극추구',desc:'새로움, 탐험성, 즉흥성, 권태 회피',subs:{'새로움 추구':['나는 새로운 활동이나 경험에 쉽게 흥미를 느낀다.','익숙한 방식보다 새로운 방식을 시도해보고 싶다.','새로운 사람이나 장소를 접하면 호기심이 생긴다.','새로운 기술이나 도구를 배우는 것이 즐겁다.'],'즉흥성':['나는 계획보다 그 순간의 느낌에 따라 행동할 때가 있다.','흥미로운 일이 생기면 즉시 해보고 싶다.','결정을 빠르게 내리는 편이다.','기분이 좋으면 지출이나 약속을 즉흥적으로 할 때가 있다.'],'탐험성':['여행이나 외출에서 숨겨진 장소를 찾아보는 것을 좋아한다.','새로운 취미를 시작하는 데 부담이 적다.','다양한 사람들의 이야기를 듣는 것을 좋아한다.','반복적인 일상보다 변화가 있는 생활이 좋다.'],'권태 회피':['지루한 상황을 오래 견디기 어렵다.','같은 일을 오래 반복하면 집중력이 떨어진다.','활동이 없으면 답답함을 느낀다.','재미있는 자극이 있어야 에너지가 난다.']}},
+{key:'HA',name:'위험회피',desc:'걱정, 조심성, 불확실성 회피, 피로 민감성',subs:{'예기불안':['중요한 일을 앞두면 걱정이 많아진다.','실패 가능성을 먼저 생각하는 편이다.','결과가 불확실하면 마음이 불편하다.','작은 문제도 크게 번질까 걱정할 때가 있다.'],'불확실성 회피':['정보가 충분하지 않으면 결정을 미룬다.','낯선 상황에서는 신중하게 행동한다.','예상 가능한 계획이 있을 때 마음이 편하다.','위험이 있어 보이면 쉽게 시도하지 않는다.'],'낯가림':['처음 만나는 사람 앞에서는 긴장한다.','새로운 모임에 들어가는 것이 부담스럽다.','내 생각을 처음부터 드러내기 어렵다.','사람들과 친해지는 데 시간이 필요하다.'],'피로 민감성':['스트레스를 받으면 쉽게 지친다.','긴장한 뒤 회복하는 데 시간이 걸린다.','몸이 피곤하면 마음도 쉽게 흔들린다.','부담이 큰 일은 시작 전부터 에너지가 떨어진다.']}},
+{key:'RD',name:'사회적 민감성',desc:'공감, 인정욕구, 애착, 관계지향',subs:{'정서적 공감':['다른 사람의 표정이나 분위기 변화를 잘 알아차린다.','상대가 힘들어하면 나도 마음이 무거워진다.','감동적인 이야기에 쉽게 몰입한다.','타인의 감정을 배려하려고 한다.'],'인정욕구':['칭찬을 들으면 큰 힘이 된다.','중요한 사람에게 인정받고 싶다.','비판을 받으면 마음에 오래 남는다.','내 노력을 알아주면 더 열심히 하게 된다.'],'애착':['가까운 사람과 정서적으로 연결되어 있다고 느끼고 싶다.','친밀한 관계가 내 삶에서 중요하다.','소중한 사람과 멀어지면 마음이 불안하다.','관계에서 따뜻함과 신뢰를 중요하게 생각한다.'],'관계지향':['혼자보다 함께할 때 에너지를 얻는 편이다.','사람들과 좋은 관계를 유지하려 노력한다.','갈등이 생기면 마음이 많이 쓰인다.','주변 사람의 반응을 의식하는 편이다.']}},
+{key:'PS',name:'인내력',desc:'끈기, 성취욕, 노력 지속, 완성도',subs:{'끈기':['어려운 일이 있어도 쉽게 포기하지 않는다.','한번 시작한 일은 끝까지 해보려 한다.','시간이 오래 걸려도 필요한 일은 계속한다.','중간에 지루해져도 해야 할 일은 해낸다.'],'성취욕':['목표를 달성했을 때 큰 보람을 느낀다.','조금 더 나은 결과를 만들고 싶어 한다.','내 능력을 발전시키기 위해 노력한다.','성과를 내기 위해 스스로를 독려한다.'],'노력 지속':['반복 연습을 비교적 잘 견딘다.','실패해도 다시 시도하려 한다.','결과가 늦게 나와도 꾸준히 해보려 한다.','주변에서 포기해도 나는 조금 더 해본다.'],'완성도':['일을 대충 끝내는 것이 불편하다.','마무리 품질을 중요하게 생각한다.','세부사항을 확인하는 편이다.','내가 맡은 일은 책임감 있게 끝내고 싶다.']}},
+{key:'SD',name:'자율성',desc:'책임감, 목표의식, 자기통제, 자기수용, 습관관리',subs:{'책임감':['내 선택의 결과를 받아들이려 한다.','실수했을 때 남 탓보다 내 책임을 먼저 생각한다.','맡은 역할을 중요하게 여긴다.','약속을 지키려고 노력한다.'],'목표의식':['내 삶의 방향을 스스로 정하고 싶다.','중요한 목표를 세우는 편이다.','해야 할 일의 우선순위를 생각한다.','장기적으로 어떤 사람이 되고 싶은지 생각한다.'],'자기통제':['감정이 올라와도 바로 행동하지 않으려 한다.','충동적인 선택을 줄이려고 노력한다.','기분보다 원칙에 따라 행동하려 한다.','화가 나도 말을 조심하려 한다.'],'자기수용':['내 약점도 인정하려고 한다.','완벽하지 않아도 나 자신을 받아들이려 한다.','실패를 배움의 기회로 보려고 한다.','나의 한계를 현실적으로 이해하려 한다.'],'습관관리':['정해진 루틴을 유지하려고 한다.','해야 할 일을 미루지 않으려 노력한다.','건강·돈·시간을 관리하려고 한다.','작은 계획이라도 실천하려고 한다.']}},
+{key:'CO',name:'연대감',desc:'공감, 배려, 협력, 관용, 사회적 책임',subs:{'공감':['상대방의 입장에서 생각하려 한다.','다른 사람의 고통을 외면하기 어렵다.','말보다 마음을 이해하려고 한다.','사람마다 사정이 있다고 생각한다.'],'배려':['내 행동이 타인에게 미칠 영향을 생각한다.','도움이 필요한 사람을 보면 도와주고 싶다.','상대가 불편하지 않게 말하려고 한다.','작은 친절도 중요하다고 생각한다.'],'협력':['팀에서 함께 성과를 내는 것이 중요하다.','내 이익보다 전체 조화를 생각할 때가 있다.','다른 사람과 역할을 나누어 일하는 것을 받아들인다.','공동의 목표를 위해 양보할 수 있다.'],'관용':['나와 다른 의견도 들어보려 한다.','사람의 차이를 존중하려 한다.','실수한 사람에게 다시 기회를 줄 수 있다.','흑백논리보다 상황을 함께 보려 한다.'],'사회적 책임':['사회가 더 좋아지는 일에 관심이 있다.','공동체 규칙을 지키는 것이 중요하다고 생각한다.','약자를 배려하는 문화가 필요하다고 생각한다.','내 삶이 주변과 연결되어 있다고 느낀다.']}},
+{key:'ST',name:'자기초월',desc:'삶의 의미, 직관, 몰입, 감사, 영성',subs:{'삶의 의미':['나는 내 삶의 의미에 대해 자주 생각한다.','고통에도 배울 점이 있다고 느낀다.','돈이나 성공보다 중요한 가치가 있다고 생각한다.','내 삶이 더 큰 이야기의 일부라고 느낄 때가 있다.'],'직관':['논리적으로 설명하기 어렵지만 직감이 맞을 때가 있다.','사람이나 상황의 분위기를 직관적으로 느낀다.','중요한 결정에서 마음의 신호를 참고한다.','예술이나 자연에서 깊은 메시지를 느낄 때가 있다.'],'몰입':['무언가에 깊이 빠져 시간 가는 줄 모를 때가 있다.','좋아하는 일을 할 때 나를 잊을 정도로 집중한다.','기도·명상·음악·자연 속에서 깊은 평온을 느낀다.','일상 속에서도 특별한 순간을 느낄 때가 있다.'],'감사':['작은 일에도 감사함을 느끼려 한다.','지나온 삶을 돌아보며 의미를 찾는다.','사람들과의 인연을 소중히 여긴다.','현재 가진 것의 가치를 생각한다.'],'영성':['눈에 보이는 것 이상의 세계에 관심이 있다.','인간은 서로 깊이 연결되어 있다고 느낀다.','삶에는 설명하기 어려운 신비가 있다고 생각한다.','나를 넘어선 더 큰 가치에 마음이 간다.']}}
+];
+let questions=[],answers={},current=0,chart;
+scales.forEach(s=>Object.entries(s.subs).forEach(([sub,arr])=>arr.forEach(t=>questions.push({scale:s.key,scaleName:s.name,sub,text:t}))));
+document.getElementById('date').valueAsDate=new Date();
+function startSurvey(){document.getElementById('intro').classList.add('hidden');document.getElementById('survey').classList.remove('hidden');renderNav();renderScale();}
+function renderNav(){const nav=document.getElementById('scaleNav');nav.innerHTML='';scales.forEach((s,i)=>{const b=document.createElement('button');b.className='pill '+(i===current?'active':'');b.textContent=`${s.key} ${s.name}`;b.onclick=()=>{current=i;renderNav();renderScale();};nav.appendChild(b);});}
+function renderScale(){const s=scales[current];const box=document.getElementById('questionBox');const qs=questions.filter(q=>q.scale===s.key);box.innerHTML=`<h3>${s.key} ${s.name}</h3><p class="footer">${s.desc}</p>`;qs.forEach((q,idx)=>{const id=`${q.scale}_${q.sub}_${idx}`;const div=document.createElement('div');div.className='question';div.innerHTML=`<div class="qtop"><div class="qno">${idx+1}</div><div><div class="footer">${q.sub}</div><div class="qtext">${q.text}</div></div></div><div class="likert">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="${id}" value="${v}" ${answers[id]==v?'checked':''} onchange="answers['${id}']=${v};save();updateProgress()">${v}<br><small>${['전혀','아니다','보통','그렇다','매우'][v-1]}</small></label>`).join('')}</div>`;box.appendChild(div);});updateProgress();}
+function save(){localStorage.setItem('tciAnswers',JSON.stringify(answers));}
+function updateProgress(){const total=questions.length;const done=Object.keys(answers).length;document.getElementById('progress').style.width=(done/total*100)+'%';document.getElementById('progressText').textContent=`전체 ${total}문항 중 ${done}문항 응답 완료`;}
+function nextScale(){if(current<scales.length-1){current++;renderNav();renderScale();window.scrollTo(0,0)}}
+function prevScale(){if(current>0){current--;renderNav();renderScale();window.scrollTo(0,0)}}
+function level(score){return score<=30?'낮음':score>=70?'높음':'보통'}
+function tag(score){const l=level(score);return `<span class="tag ${l==='낮음'?'low':l==='높음'?'high':'mid'}">${l}</span>`}
+function calc(){const res={};const sub={};scales.forEach(s=>{let sum=0,count=0;res[s.key]={name:s.name,sum:0,count:0,score:0};sub[s.key]={};Object.keys(s.subs).forEach(sn=>sub[s.key][sn]={sum:0,count:0,score:0});questions.filter(q=>q.scale===s.key).forEach((q,idx)=>{const localIdx=questions.filter(x=>x.scale===s.key&&x.sub===q.sub).indexOf(q);const id=`${q.scale}_${q.sub}_${localIdx}`;const v=Number(answers[id]||3);res[s.key].sum+=v;res[s.key].count++;sub[s.key][q.sub].sum+=v;sub[s.key][q.sub].count++;});res[s.key].score=Math.round((res[s.key].sum-res[s.key].count)/(res[s.key].count*4)*100);Object.keys(sub[s.key]).forEach(sn=>{let x=sub[s.key][sn];x.score=Math.round((x.sum-x.count)/(x.count*4)*100)});});return {res,sub};}
+function showResults(){const {res,sub}=calc();document.getElementById('survey').classList.add('hidden');document.getElementById('results').classList.remove('hidden');document.getElementById('profile').innerHTML=`<strong>${document.getElementById('name').value||'응답자'}</strong> / ${document.getElementById('gender').value||'-'} / ${document.getElementById('age').value||'-'}세 / 검사일: ${document.getElementById('date').value}`;
+const labels=scales.map(s=>s.key);const data=scales.map(s=>res[s.key].score);if(chart)chart.destroy();chart=new Chart(document.getElementById('radar'),{type:'radar',data:{labels,datasets:[{label:'백분위 환산 점수',data,fill:true}]},options:{scales:{r:{min:0,max:100,ticks:{stepSize:20}}}}});
+let bars='';scales.forEach(s=>{const sc=res[s.key].score;bars+=`<div class="scoreRow"><strong>${s.key} ${s.name}</strong><div class="bar"><span style="width:${sc}%"></span></div><div>${sc} ${tag(sc)}</div></div>`});document.getElementById('scoreBars').innerHTML=bars;
+let st='';scales.forEach(s=>{st+=`<h3>${s.key} ${s.name}</h3><table class="subtable"><tr><th>하위영역</th><th>점수</th><th>해석</th></tr>`;Object.entries(sub[s.key]).forEach(([sn,x])=>st+=`<tr><td>${sn}</td><td>${x.score}</td><td>${tag(x.score)}</td></tr>`);st+='</table>'});document.getElementById('subResults').innerHTML=st;
+const high=scales.filter(s=>res[s.key].score>=70).map(s=>`${s.key} ${s.name}`);const low=scales.filter(s=>res[s.key].score<=30).map(s=>`${s.key} ${s.name}`);document.getElementById('summary').innerHTML=`<p>높게 나타난 영역은 <strong>${high.join(', ')||'없음'}</strong>입니다. 낮게 나타난 영역은 <strong>${low.join(', ')||'없음'}</strong>입니다.</p><p>높은 영역은 현재 강점으로 활용할 수 있고, 낮은 영역은 생활 습관·관계 방식·목표 관리에서 보완 포인트로 볼 수 있습니다. 이 결과는 진단이 아니라 자기이해를 위한 참고 자료입니다.</p>`;
+let prompt=`다음은 TCI 이론 기반 비공식 자기이해 설문 결과입니다. 공식 진단처럼 단정하지 말고, 교육용 자기이해 리포트로 작성해 주세요.\n\n응답자: ${document.getElementById('name').value||'응답자'}\n점수:\n`+scales.map(s=>`${s.key} ${s.name}: ${res[s.key].score}`).join('\n')+`\n\n요청: 1) 핵심 성향 2) 강점 3) 주의점 4) 인간관계 5) 스트레스 대처 6) 오늘의 실천 과제 3가지를 한국어로 작성해 주세요.`;document.getElementById('aiPrompt').value=prompt;window.scrollTo(0,0);}
+function downloadJSON(){const blob=new Blob([JSON.stringify({answers,calculated:calc()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tci-insight-result.json';a.click();}
+function resetAll(){if(confirm('모든 응답을 삭제할까요?')){answers={};localStorage.removeItem('tciAnswers');location.reload();}}
+try{answers=JSON.parse(localStorage.getItem('tciAnswers')||'{}')}catch(e){answers={}}
+</script>
+</body>
+</html>
